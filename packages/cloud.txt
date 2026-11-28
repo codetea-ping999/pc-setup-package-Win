@@ -1,0 +1,7 @@
+# Cloud engineering and infrastructure as code
+Amazon.AWSCLI
+Microsoft.AzureCLI
+Google.CloudSDK
+Hashicorp.Terraform
+Kubernetes.kubectl
+Helm.Helm

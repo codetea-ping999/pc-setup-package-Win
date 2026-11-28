@@ -1,0 +1,2 @@
+# Local inference. Model downloads are separate and opt-in.
+Ollama.Ollama

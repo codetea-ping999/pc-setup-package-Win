@@ -1,0 +1,6 @@
+# Application development
+Python.Python.3.12
+OpenJS.NodeJS.LTS
+Docker.DockerDesktop
+Postman.Postman
+DBeaver.DBeaver.Community
