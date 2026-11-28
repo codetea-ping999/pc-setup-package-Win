@@ -1,17 +1,31 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('base', 'dev', 'cloud', 'security', 'ai', 'all')]
+    [ValidateSet('base', 'dev', 'cloud', 'security', 'ai', 'shell', 'all')]
     [string[]] $Profile = @('base'),
 
+    [ValidateSet('minimal', 'fullstack', 'ai-lab')]
+    [string] $Preset,
+
     [switch] $DryRun,
-    [switch] $AcceptAgreements
+    [switch] $AcceptAgreements,
+    [switch] $List
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$availableProfiles = @('base', 'dev', 'cloud', 'security', 'ai')
-$selectedProfiles = if ($Profile -contains 'all') { $availableProfiles } else { $Profile }
+$availableProfiles = @('base', 'dev', 'cloud', 'security', 'ai', 'shell')
+if ($Preset -and $PSBoundParameters.ContainsKey('Profile')) {
+    throw 'Specify either -Preset or -Profile, not both.'
+}
+
+$selectedProfiles = if ($Preset) {
+    switch ($Preset) {
+        'minimal' { @('base') }
+        'fullstack' { @('base', 'dev', 'cloud', 'shell') }
+        'ai-lab' { @('base', 'dev', 'ai', 'security', 'shell') }
+    }
+} elseif ($Profile -contains 'all') { $availableProfiles } else { $Profile }
 $ids = New-Object System.Collections.Generic.List[string]
 $seen = @{}
 
@@ -36,6 +50,11 @@ foreach ($name in $selectedProfiles) {
 
 Write-Host "Profiles: $($selectedProfiles -join ', ')"
 Write-Host "Packages: $($ids.Count)"
+
+if ($List) {
+    foreach ($id in $ids) { Write-Host $id }
+    exit 0
+}
 
 if ($DryRun) {
     foreach ($id in $ids) {

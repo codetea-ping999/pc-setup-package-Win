@@ -18,6 +18,13 @@ cd pc-setup-package-Win
 
 # 全プロファイル（ライセンスの自動承諾は明示的に指定した場合のみ）
 .\install.ps1 -Profile all -AcceptAgreements
+
+# 用途別プリセットを利用
+.\install.ps1 -Preset ai-lab -DryRun
+.\install.ps1 -Preset fullstack
+
+# 選んだパッケージ ID の一覧を表示（変更なし）
+.\install.ps1 -Preset fullstack -List
 ```
 
 PowerShell の実行ポリシーを恒久的に変更する必要はありません。スクリプト実行が禁止された管理端末では、管理者の方針に従ってください。
@@ -31,8 +38,19 @@ PowerShell の実行ポリシーを恒久的に変更する必要はありませ
 | `cloud` | インフラ・DevOps | AWS CLI, Azure CLI, Google Cloud CLI, Terraform, kubectl, Helm |
 | `security` | 安全な調査・管理 | Wireshark, Sysinternals, KeePassXC, Gpg4win |
 | `ai` | ローカル AI | Ollama |
+| `shell` | モダンな CLI | Starship, bat, chezmoi, mise |
 
 `-Profile base,cloud` のように組み合わせられます。`all` は全プロファイルです。`base` 以外は自動では追加しません。
+
+### Presets
+
+| Preset | 含まれるプロファイル | 想定用途 |
+| --- | --- | --- |
+| `minimal` | base | 新しい PC の基礎環境 |
+| `fullstack` | base + dev + cloud + shell | Web/バックエンド・インフラ開発 |
+| `ai-lab` | base + dev + ai + security + shell | ローカル AI・安全な検証環境 |
+
+`-Preset` と `-Profile` は同時指定できません。プリセットはソフトウェア選択のショートカットで、GPU ドライバーやセキュリティ設定の変更は行いません。
 
 ## Editing the catalog
 
@@ -54,3 +72,11 @@ winget search --id Git.Git --exact
 - 一部のアプリは昇格や対話が必要です。失敗した ID は最後に表示し、終了コード `1` を返します。
 
 GitHub Actions ではパッケージ一覧と `-DryRun` のスモークテストを行います（実インストールはしません）。
+
+## 参考にしたプロジェクト
+
+- [Microsoft Windows Developer Config](https://github.com/microsoft/WindowsDeveloperConfig) — ワークロード単位の導入
+- [WinUtil](https://github.com/ChrisTitusTech/winutil) — 選択式プリセット
+- [chezmoi](https://www.chezmoi.io/) — 端末間での dotfiles 再現
+
+設計思想のみを参考にした独立実装です。上記プロジェクトのコードを複製したものではありません。`shell` は設定ファイルを自動適用せず、ツールのインストールのみ行います。
