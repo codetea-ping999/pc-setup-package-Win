@@ -67,6 +67,11 @@ if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
     throw 'winget was not found. Install or update Microsoft App Installer, then retry.'
 }
 
+# winget exit codes that mean "already satisfied" rather than failure:
+#   0x8A15002B  UPDATE_NOT_APPLICABLE ("No applicable update found")
+#   0x8A150061  PACKAGE_ALREADY_INSTALLED
+$alreadySatisfied = @(-1978335189, -1978335135)
+
 $failed = New-Object System.Collections.Generic.List[string]
 foreach ($id in $ids) {
     Write-Host "`nInstalling $id ..."
@@ -76,7 +81,10 @@ foreach ($id in $ids) {
     }
 
     & winget @wingetArgs
-    if ($LASTEXITCODE -ne 0) {
+    if ($alreadySatisfied -contains $LASTEXITCODE) {
+        Write-Host "Already installed and current: $id"
+    }
+    elseif ($LASTEXITCODE -ne 0) {
         Write-Warning "Failed: $id (exit code $LASTEXITCODE)"
         $failed.Add($id)
     }
