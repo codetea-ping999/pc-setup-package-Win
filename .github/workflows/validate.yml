@@ -1,0 +1,19 @@
+name: Validate setup
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  dry-run:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PowerShell manifests and planning
+        shell: pwsh
+        run: ./install.ps1 -Profile all -DryRun
+      - name: Validate presets and catalog
+        shell: pwsh
+        run: |
+          ./install.ps1 -Preset fullstack -DryRun
+          ./install.ps1 -Preset ai-lab -List

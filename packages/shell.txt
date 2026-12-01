@@ -1,0 +1,5 @@
+# Modern CLI, reproducible runtimes and dotfiles
+Starship.Starship
+sharkdp.bat
+twpayne.chezmoi
+jdx.mise
