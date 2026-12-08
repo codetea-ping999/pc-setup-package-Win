@@ -1,0 +1,5 @@
+# Defensive analysis and credentials
+WiresharkFoundation.Wireshark
+Microsoft.Sysinternals
+KeePassXCTeam.KeePassXC
+GnuPG.Gpg4win

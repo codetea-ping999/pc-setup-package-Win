@@ -1,0 +1,7 @@
+# Essential engineer tools
+Git.Git
+Microsoft.VisualStudioCode
+Microsoft.WindowsTerminal
+Microsoft.PowerShell
+GitHub.cli
+7zip.7zip
