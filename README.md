@@ -1,37 +1,45 @@
 # Windows PC Setup Package
 
-ITエンジニア向けの Windows 10/11 セットアップを **winget** で再現するパッケージです。インストールするアプリはプロファイル別のテキストファイルで管理します。
+Preview Windows 10/11 apps by exact winget ID in PowerShell. Duplicate IDs appear once.
 
-## Quick start
+Windows 10/11 用のアプリを PowerShell で確認できます。winget ID の重複は除外されます。
 
-PowerShell で、このリポジトリをクローンしたディレクトリに移動して実行します。
+![Windows setup diagram / 説明図 — PowerShell · App IDs · Exact match · winget](docs/setup.svg)
+
+## Preview / 導入前の確認
+
+Use Git and PowerShell. Review the [script](install.ps1) and [catalog](packages/). The last two commands preview `base` + `dev` and list the `fullstack` preset without installing packages.
+
+[スクリプト](install.ps1)と[一覧](packages/)を確認してください。末尾の2行は基本・開発ツールの導入予定と `fullstack` の内容を表示するだけです。
 
 ```powershell
 git clone https://github.com/codetea-ping999/pc-setup-package-Win.git
 cd pc-setup-package-Win
-
-# インストール予定を確認（何も変更しない）
 .\install.ps1 -Profile base,dev -DryRun
-
-# 実際にインストール（ライセンスの確認は winget 側で行う）
-.\install.ps1 -Profile base,dev
-
-# 全プロファイル（ライセンスの自動承諾は明示的に指定した場合のみ）
-.\install.ps1 -Profile all -AcceptAgreements
-
-# 用途別プリセットを利用
-.\install.ps1 -Preset ai-lab -DryRun
-.\install.ps1 -Preset fullstack
-
-# 選んだパッケージ ID の一覧を表示（変更なし）
 .\install.ps1 -Preset fullstack -List
 ```
 
-PowerShell の実行ポリシーを恒久的に変更する必要はありません。スクリプト実行が禁止された管理端末では、管理者の方針に従ってください。
+## Install / 実際のインストール
+
+Preview works without winget. Installation requires winget (App Installer) and uses `--exact --source winget`. Some apps prompt for elevation. Only use `-AcceptAgreements` if you agree to both package and source terms. Follow device policy. WSL2, Hyper-V and restarts are separate. Failed IDs are reported with exit code 1.
+
+プレビューには winget は不要です。導入には winget が必要で、アプリによっては昇格を求められます。`-AcceptAgreements` はパッケージとソース双方の規約に自動同意します。
+
+**Apply the first preview only / 最初に確認した基本・開発ツールを導入**
+
+```powershell
+.\install.ps1 -Profile base,dev
+```
+
+## Selection / 選び方
+
+The default is `base`. Choose individual profiles or one preset. `all` selects all six profiles. Edit one ID per line. Blank lines and lines starting with `#` are ignored. A preview reads local files and cannot confirm package availability.
+
+省略時は `base` のみです。個別指定とプリセットは併用できません。`all` は全6種類です。プレビューでは配布状況まで確認できません。
 
 ## Profiles
 
-| Profile | 目的 | 主なツール |
+| Profile | 目的 | Examples / 主なツール |
 | --- | --- | --- |
 | `base` (default) | 基本の作業環境 | Git, VS Code, Windows Terminal, PowerShell, GitHub CLI, 7-Zip |
 | `dev` | アプリ開発 | Python 3.12, Node.js LTS, Docker Desktop, Postman, DBeaver |
@@ -44,11 +52,11 @@ PowerShell の実行ポリシーを恒久的に変更する必要はありませ
 
 ### Presets
 
-| Preset | 含まれるプロファイル | 想定用途 |
+| Preset | Profiles / 含まれるプロファイル | 想定用途 |
 | --- | --- | --- |
 | `minimal` | base | 新しい PC の基礎環境 |
 | `fullstack` | base + dev + cloud + shell | Web/バックエンド・インフラ開発 |
-| `ai-lab` | base + dev + ai + security + shell | ローカル AI・安全な検証環境 |
+| `ai-lab` | base + dev + ai + security + shell | ローカル AI・検証用ツール |
 
 `-Preset` と `-Profile` は同時指定できません。プリセットはソフトウェア選択のショートカットで、GPU ドライバーやセキュリティ設定の変更は行いません。
 
